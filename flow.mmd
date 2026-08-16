@@ -1,0 +1,59 @@
+flowchart TD
+    A1(["I have an idea"]) --> IDEA
+    A2(["I have a codebase<br/>that has drifted"]) --> AUDIT
+
+    AUDIT["forge-audit<br/>writes audit.md"]
+    AUDIT --> AD{"What does the<br/>top-ranked move need?"}
+    AD -->|"a judgement call"| IDEA
+    AD -->|"clear and agreed"| PRD
+    AD -->|"not worth doing"| STOP1(["Close the audit<br/>and say so"])
+
+    IDEA["forge-idea<br/>writes idea-brief.md"]
+    IDEA --> V{"Verdict"}
+    V -->|"Don't build this"| STOP2(["Stop<br/>reason recorded"])
+    V -->|"Don't build yet"| SPIKE
+    V -->|"Build as described<br/>smaller / different"| G1{{"GATE 1<br/>you sign off on the brief"}}
+    G1 --> Q1{"Kill condition<br/>needs testing?"}
+    Q1 -->|"yes"| RES
+    Q1 -->|"no"| PRD
+
+    RES["forge-research<br/>writes research.md"]
+    RES --> GNG{"Go / No-Go"}
+    GNG -->|"No-Go"| STOP3(["Stop or reframe<br/>back to forge-idea"])
+    GNG -->|"needs live proof"| SPIKE
+    GNG -->|"Go<br/>Go with conditions"| G2{{"GATE 2<br/>you accept the call"}}
+    G2 --> PRD
+
+    SPIKE[/"Spike<br/>you run it by hand"/]
+    SPIKE --> RES
+
+    PRD["forge-prd<br/>writes prd.md"]
+    PRD --> T{"Triage:<br/>build this now?"}
+    T -->|"park it"| SHELF(["Shelved<br/>named, not planned"])
+    T -->|"now"| KAN
+
+    KAN["forge-kanban<br/>writes kanban.md"]
+    KAN --> BUILD
+
+    BUILD["forge-build<br/>writes code + build-log.md"]
+    BUILD --> DOD{"Every Definition<br/>of Done met?"}
+    DOD -->|"blocked"| STOP4(["Report it<br/>never mark Done"])
+    DOD -->|"yes"| QA
+
+    QA["forge-qa<br/>writes qa-plan.md"]
+    QA --> CONF{"Confidence score<br/>+ known issues"}
+    CONF -->|"issues to fix"| BUILD
+    CONF -->|"looks solid"| G3{{"GATE 3<br/>you run the QA plan"}}
+    G3 --> SHIP(["Ship"])
+
+    classDef skill fill:#1f2937,stroke:#0f172a,stroke-width:2px,color:#f9fafb
+    classDef gate fill:#fef3c7,stroke:#b45309,stroke-width:2px,color:#78350f
+    classDef stop fill:#fee2e2,stroke:#b91c1c,stroke-width:1.5px,color:#7f1d1d
+    classDef entry fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0c4a6e
+    classDef manual fill:#ede9fe,stroke:#6d28d9,stroke-width:1.5px,color:#4c1d95
+
+    class AUDIT,IDEA,RES,PRD,KAN,BUILD,QA skill
+    class G1,G2,G3 gate
+    class STOP1,STOP2,STOP3,STOP4,SHELF stop
+    class A1,A2,SHIP entry
+    class SPIKE manual

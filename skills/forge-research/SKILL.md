@@ -46,6 +46,21 @@ it in place or open the new doc with `Supersedes/extends: <path>` and one line o
 changed. Two undated research docs on the same feature with no link between them is worse
 than one stale doc, because now nobody knows which is current.
 
+## Local conventions override these defaults
+
+Before reading or writing anything under `docs/forge/`, look for a conventions file in that
+folder — `README.md` or `CONVENTIONS.md`. **If one exists, read it, and wherever it
+contradicts this skill's defaults, the project wins.** Projects legitimately choose flat
+filenames over per-slug folders, a different location entirely, or their own definition of
+what counts as shipped. A skill that silently imposes its own layout on top produces a
+folder carrying two conventions at once, and downstream stages that can no longer find
+anything by name.
+
+Two bounds on that deference. A project may override **where artifacts live and what they
+are called**. It may not override **which sections an artifact must contain**, or the
+gates — those are the contract the next stage reads. If no conventions file exists, use
+this skill's defaults silently; do not ask the user to write one.
+
 ## Step 1: Frame the question — what are we actually de-risking?
 
 Research expands to fill whatever time you give it, so the first job is to aim it.

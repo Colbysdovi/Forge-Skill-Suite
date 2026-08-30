@@ -8,12 +8,15 @@ flowchart TD
     AD -->|"clear and agreed"| PRD
     AD -->|"not worth doing"| STOP1(["Close the audit<br/>and say so"])
 
-    IDEA["forge-idea<br/>writes idea-brief.md"]
+    IDEA["forge-idea<br/>critiques the idea"]
     IDEA --> V{"Verdict"}
     V -->|"Don't build this"| STOP2(["Stop<br/>reason recorded"])
     V -->|"Don't build yet"| SPIKE
-    V -->|"Build as described<br/>smaller / different"| G1{{"GATE 1<br/>you sign off on the brief"}}
-    G1 --> Q1{"Kill condition<br/>needs testing?"}
+    V -->|"Build as described<br/>smaller / different"| G1{{"GATE 1<br/>write a brief, or not?"}}
+    G1 -->|"write nothing"| STOP5(["Nothing written<br/>thinking out loud"])
+    G1 -->|"write it"| BRIEF["idea-brief.md"]
+    G1 -->|"skip the file<br/>verdict + risks<br/>handed over out loud"| Q1
+    BRIEF --> Q1{"Kill condition<br/>needs testing?"}
     Q1 -->|"yes"| RES
     Q1 -->|"no"| PRD
 
@@ -46,14 +49,20 @@ flowchart TD
     CONF -->|"looks solid"| G3{{"GATE 3<br/>you run the QA plan"}}
     G3 --> SHIP(["Ship"])
 
+    subgraph SA [" Standalone — not a pipeline stage "]
+        EXPL["forge-explain<br/>teaches a concept<br/>until it is understood"]
+    end
+
     classDef skill fill:#1f2937,stroke:#0f172a,stroke-width:2px,color:#f9fafb
     classDef gate fill:#fef3c7,stroke:#b45309,stroke-width:2px,color:#78350f
     classDef stop fill:#fee2e2,stroke:#b91c1c,stroke-width:1.5px,color:#7f1d1d
     classDef entry fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0c4a6e
     classDef manual fill:#ede9fe,stroke:#6d28d9,stroke-width:1.5px,color:#4c1d95
+    classDef artifact fill:#f1f5f9,stroke:#475569,stroke-width:1.5px,color:#1e293b
 
-    class AUDIT,IDEA,RES,PRD,KAN,BUILD,QA skill
+    class AUDIT,IDEA,RES,PRD,KAN,BUILD,QA,EXPL skill
     class G1,G2,G3 gate
-    class STOP1,STOP2,STOP3,STOP4,SHELF stop
+    class STOP1,STOP2,STOP3,STOP4,STOP5,SHELF stop
+    class BRIEF artifact
     class A1,A2,SHIP entry
     class SPIKE manual

@@ -31,6 +31,21 @@ whether the fix was right.
 
 Save to `docs/forge/<slug>/qa-plan.md`, matching the kanban's folder.
 
+## Local conventions override these defaults
+
+Before reading or writing anything under `docs/forge/`, look for a conventions file in that
+folder — `README.md` or `CONVENTIONS.md`. **If one exists, read it, and wherever it
+contradicts this skill's defaults, the project wins.** Projects legitimately choose flat
+filenames over per-slug folders, a different location entirely, or their own definition of
+what counts as shipped. A skill that silently imposes its own layout on top produces a
+folder carrying two conventions at once, and downstream stages that can no longer find
+anything by name.
+
+Two bounds on that deference. A project may override **where artifacts live and what they
+are called**. It may not override **which sections an artifact must contain**, or the
+gates — those are the contract the next stage reads. If no conventions file exists, use
+this skill's defaults silently; do not ask the user to write one.
+
 ## Step 1: Assemble the picture
 
 Audit against the project's own intentions, not a generic checklist.
@@ -154,3 +169,13 @@ most important thing you **could not** verify. Be straight about whether the cod
 ready — that honest read is the value you add. If issues need fixing they loop back to
 forge-build with the known-issues list as the work; if it looks solid, the human runs the
 plan to validate before shipping.
+
+**Offer the archive move; never perform it automatically.** Once work is confirmed shipped —
+confirmed against the project's shipping record, not merely because every ticket reads
+`Done` — offer to move that slug's documents into the project's archive location (commonly
+`docs/forge/shipped/<slug>/`), and move them only if the user agrees. Tickets marked Done
+are not the same as shipped, QA can send work back, and the move must never edit the
+contents of what it moves: the move itself is the record of the outcome, which is why a PRD
+never needs annotating after the fact. A folder that moves on the wrong signal is worse than
+one that never moves, because it looks authoritative.
+

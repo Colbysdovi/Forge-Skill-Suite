@@ -1,12 +1,13 @@
 # Forge Skill Suite
 
 A pipeline of seven Claude skills that takes a rough idea to shipped code — with a gate at
-every handoff where a human decides whether to continue.
+every handoff where a human decides whether to continue — plus one standalone teaching
+skill for the moments you need to understand something before you can build it.
 
 Forge exists because the expensive mistakes in software happen early and quietly: an idea
 nobody challenged, a library nobody verified, a requirement that vanished between the spec
-and the ticket. Each skill in this suite owns one stage, writes one artifact, and hands off
-to the next by exact filename. Every stage is allowed — and in places required — to stop
+and the ticket. Each skill in this suite owns one stage, produces one artifact, and hands
+off to the next by exact filename. Every stage is allowed — and in places required — to stop
 the line.
 
 ---
@@ -26,35 +27,47 @@ skills/forge-kanban/SKILL.md
 skills/forge-build/SKILL.md
 skills/forge-qa/SKILL.md
 skills/forge-audit/SKILL.md
+skills/forge-explain/SKILL.md
 ```
 
 They're plain markdown with YAML frontmatter — no dependencies, no scripts, nothing to
-build. Install all seven or just the stages you want; each one degrades gracefully when its
+build — except `forge-explain`, which also carries a `references/` folder that must travel
+with it. Install all eight or just the stages you want; each one degrades gracefully when its
 upstream artifact is missing.
 
 ---
 
-## The seven skills
+## The eight skills
 
 | Skill | What it does | Writes | Refuses to |
 |---|---|---|---|
-| **forge-idea** | Attacks a rough idea, hunts for the cheaper or sharper version, and reaches a verdict | `idea-brief.md` | Write the spec, choose a stack, write code |
+| **forge-idea** | Attacks a rough idea, hunts for the cheaper or sharper version, and reaches a verdict | `idea-brief.md` *(optional — it asks)* | Write the spec, choose a stack, write code |
 | **forge-research** | Investigates a specific technical unknown against real docs and real code, ending in Go/No-Go | `research.md` | Write production code, decide product questions |
 | **forge-prd** | Turns a validated idea into requirements a developer or agent can build from | `prd.md` | Name files, pick libraries, write schemas |
 | **forge-kanban** | Decomposes the spec into small tickets with a verified dependency graph | `kanban.md` | Write code, ticket the pipeline's own stages |
-| **forge-build** | Executes tickets in dependency order, verifying each against its Definition of Done | code, `build-log.md` | Mark anything Done on an unmet DoD |
+| **forge-build** | Executes tickets in dependency order, verifying each against its Definition of Done | code, `build-log.md` | Mark anything Done on an unmet DoD, archive docs unasked |
 | **forge-qa** | Audits the result and writes a validation plan a human can run | `qa-plan.md` | Touch the code, or run the plan itself |
 | **forge-audit** | Surveys an existing codebase against a stated standard *(alternate entry point)* | `audit.md` | Change code, end on "decision needed" |
+| **forge-explain** | Teaches a concept — top-level answer first, deep dives only where you ask, then checks it landed *(standalone)* | nothing, by default | Dump every layer at once, repeat itself slower, ask "does that make sense?" |
 
 Everything for one feature lives in `docs/forge/<slug>/`. The folder carries identity, the
 filename carries type — that's what lets each stage find its upstream artifact by exact
 name rather than guessing.
 
+**`forge-explain` is the exception, deliberately.** It writes no artifact, sits behind no
+gate, and hands off to nothing. Its first answer is always one short paragraph plus a menu
+of deeper branches — never the full explanation — and it goes deep one branch at a time. It carries the `forge-` prefix because it belongs to the
+same family and shares the same instincts — calibrate before acting, verify instead of
+assuming, change approach rather than repeat — but it is a teaching skill, not a stage.
+Reach for it at any point, or on its own.
+
 ---
 
 ## The flow
 
-Two ways in. Three gates where you decide, not the model. One loop back.
+Two ways in. Three gates where you decide, not the model. One loop back. And one skill
+sitting outside the whole thing, reachable whenever the blocker is understanding rather
+than work.
 
 ```mermaid
 flowchart TD
@@ -67,12 +80,15 @@ flowchart TD
     AD -->|"clear and agreed"| PRD
     AD -->|"not worth doing"| STOP1(["Close the audit<br/>and say so"])
 
-    IDEA["forge-idea<br/>writes idea-brief.md"]
+    IDEA["forge-idea<br/>critiques the idea"]
     IDEA --> V{"Verdict"}
     V -->|"Don't build this"| STOP2(["Stop<br/>reason recorded"])
     V -->|"Don't build yet"| SPIKE
-    V -->|"Build as described<br/>smaller / different"| G1{{"GATE 1<br/>you sign off on the brief"}}
-    G1 --> Q1{"Kill condition<br/>needs testing?"}
+    V -->|"Build as described<br/>smaller / different"| G1{{"GATE 1<br/>write a brief, or not?"}}
+    G1 -->|"write nothing"| STOP5(["Nothing written<br/>thinking out loud"])
+    G1 -->|"write it"| BRIEF["idea-brief.md"]
+    G1 -->|"skip the file<br/>verdict + risks<br/>handed over out loud"| Q1
+    BRIEF --> Q1{"Kill condition<br/>needs testing?"}
     Q1 -->|"yes"| RES
     Q1 -->|"no"| PRD
 
@@ -110,10 +126,12 @@ flowchart TD
     classDef stop fill:#fee2e2,stroke:#b91c1c,stroke-width:1.5px,color:#7f1d1d
     classDef entry fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0c4a6e
     classDef manual fill:#ede9fe,stroke:#6d28d9,stroke-width:1.5px,color:#4c1d95
+    classDef artifact fill:#f1f5f9,stroke:#475569,stroke-width:1.5px,color:#1e293b
 
     class AUDIT,IDEA,RES,PRD,KAN,BUILD,QA skill
     class G1,G2,G3 gate
-    class STOP1,STOP2,STOP3,STOP4,SHELF stop
+    class STOP1,STOP2,STOP3,STOP4,STOP5,SHELF stop
+    class BRIEF artifact
     class A1,A2,SHIP entry
     class SPIKE manual
 ```
@@ -128,12 +146,18 @@ described*, *build the smaller version*, *build something different*, *don't bui
 yet*, *don't build this*. It's a recommendation, not a decision — you overrule it freely —
 but it isn't allowed to hedge its way out of taking a position.
 
-**GATE 1 — you sign off on the brief.** forge-idea will not write the spec in the same turn
-as the brief, even if asked to do both. A brief exists to be disagreed with, and it can't be
-if the spec lands beside it. Sign-off is recorded in the file, so downstream stages can tell
-whether the gate was passed.
+**GATE 1 — write a brief, or not?** Not every conversation deserves a file. After the
+verdict, forge-idea asks which you want: write `idea-brief.md`, skip it and go straight to
+the spec, or write nothing at all because this was thinking out loud. It recommends one and
+explains why, but it never files a brief unasked.
 
-**Kill condition → research or straight through.** Every full brief names one *kill
+If you skip the file, the critique still has to survive — so the skill hands the verdict,
+kill condition, scope and risks over out loud, and forge-prd consumes that spoken block
+exactly as it would a brief. What the gate really enforces is the pause: a brief and a spec
+must never land in the same breath, because then there was no moment where you could say
+"actually, no."
+
+**Kill condition → research or straight through.** Every full critique names one *kill
 condition*: the fact that, if true, means don't build this as described. If testing it is
 cheap, that's a research question or a spike. If there isn't one, the work is low-stakes and
 goes straight to the spec.
@@ -166,6 +190,24 @@ Issues loop back to the build stage with the known-issues list as the work.
 ## Design principles
 
 These skills are opinionated in specific ways, and the constraints are the point.
+
+**Artifacts are offered, not imposed.** The idea stage asks before writing anything; a
+folder filling with briefs for conversations that went nowhere is its own kind of noise.
+Where a file is skipped, the content is handed forward in conversation instead of lost.
+
+**The project's conventions beat the skill's defaults.** Every pipeline stage looks for a
+`README.md` or `CONVENTIONS.md` in `docs/forge/` before reading or writing anything, and
+defers to it on where files live and what they're called. A project that has chosen flat
+filenames, a different folder, or its own definition of "shipped" keeps that choice. What a
+project may *not* override is which sections an artifact contains, or the gates — those are
+the contract the next stage reads.
+
+**Absence is never evidence.** No stage may conclude a feature is unbuilt because a
+`kanban.md` or `build-log.md` is missing. Plenty of shipped work never went through a
+pipeline. Before calling anything pending, a stage checks the project's real record of what
+shipped — changelog, release notes, git history, archive folder — and names which one it
+checked, or says plainly that it could not confirm. Re-planning work that already exists is
+the most expensive mistake this pipeline can make, and the one least likely to be noticed.
 
 **One skill, one artifact.** No stage writes another stage's document. Two skills producing
 the same artifact from different templates is the fastest way to break the contract that

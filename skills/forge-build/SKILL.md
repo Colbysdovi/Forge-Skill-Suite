@@ -28,6 +28,21 @@ exactly the risks the earlier stages retired. But fidelity is not blindness: whe
 turns out to be wrong, the move is to *surface and re-evaluate*, not to silently do your
 own thing.
 
+## Local conventions override these defaults
+
+Before reading or writing anything under `docs/forge/`, look for a conventions file in that
+folder — `README.md` or `CONVENTIONS.md`. **If one exists, read it, and wherever it
+contradicts this skill's defaults, the project wins.** Projects legitimately choose flat
+filenames over per-slug folders, a different location entirely, or their own definition of
+what counts as shipped. A skill that silently imposes its own layout on top produces a
+folder carrying two conventions at once, and downstream stages that can no longer find
+anything by name.
+
+Two bounds on that deference. A project may override **where artifacts live and what they
+are called**. It may not override **which sections an artifact must contain**, or the
+gates — those are the contract the next stage reads. If no conventions file exists, use
+this skill's defaults silently; do not ask the user to write one.
+
 ## Step 1: Load the full context before writing anything
 
 - **Read `docs/forge/<slug>/kanban.md`** — the tickets, their order, their `Blocked by`
@@ -147,3 +162,13 @@ Report the state plainly: which tickets are `Done`, which are `Blocked` and why,
 code. Then point to **forge-qa**. If anything is blocked or a researched decision needs
 re-evaluation, say so clearly — that's more useful than a green checkmark that isn't quite
 true.
+
+**Offer the archive move; never perform it automatically.** Once work is confirmed shipped —
+confirmed against the project's shipping record, not merely because every ticket reads
+`Done` — offer to move that slug's documents into the project's archive location (commonly
+`docs/forge/shipped/<slug>/`), and move them only if the user agrees. Tickets marked Done
+are not the same as shipped, QA can send work back, and the move must never edit the
+contents of what it moves: the move itself is the record of the outcome, which is why a PRD
+never needs annotating after the fact. A folder that moves on the wrong signal is worse than
+one that never moves, because it looks authoritative.
+

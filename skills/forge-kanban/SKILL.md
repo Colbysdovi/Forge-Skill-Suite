@@ -33,6 +33,21 @@ The quality bar is execution clarity. Three failure modes ruin a backlog:
 Save the backlog to `docs/forge/<slug>/kanban.md`, matching the PRD's folder. **Never
 encode the feature name in the filename.**
 
+## Local conventions override these defaults
+
+Before reading or writing anything under `docs/forge/`, look for a conventions file in that
+folder — `README.md` or `CONVENTIONS.md`. **If one exists, read it, and wherever it
+contradicts this skill's defaults, the project wins.** Projects legitimately choose flat
+filenames over per-slug folders, a different location entirely, or their own definition of
+what counts as shipped. A skill that silently imposes its own layout on top produces a
+folder carrying two conventions at once, and downstream stages that can no longer find
+anything by name.
+
+Two bounds on that deference. A project may override **where artifacts live and what they
+are called**. It may not override **which sections an artifact must contain**, or the
+gates — those are the contract the next stage reads. If no conventions file exists, use
+this skill's defaults silently; do not ask the user to write one.
+
 ## Step 1: Ingest everything upstream
 
 Plan from the artifacts, not the prompt.
@@ -53,6 +68,22 @@ Plan from the artifacts, not the prompt.
   not "build the matching logic from scratch."
 - **If no PRD exists, stop and say so.** A plan written before the spec gets invalidated
   by the spec, and then someone has to spend a whole ticket retracting it.
+
+## Never infer "not built" from a missing file
+
+**The absence of a `kanban.md`, a `build-log.md`, or any other artifact is not evidence
+that a feature is unbuilt.** Plenty of shipped work never passed through this pipeline at
+all — built directly, built in another repo, or built before the pipeline existed.
+
+So before describing anything as pending, unplanned, or not yet built, check the project's
+actual record of what shipped: a `CHANGELOG.md`, release notes, git history, or an archive
+folder such as `docs/forge/shipped/`. **Name which one you checked.** If you cannot
+establish it either way, write "could not confirm whether this is already built" rather
+than guessing.
+
+Guessing wrong in this direction re-plans work that already exists, which is the most
+expensive mistake available to this pipeline — and the one most likely to go unnoticed
+until someone starts building.
 
 ## Step 1.5: Verify the PRD's flagged unknowns against the actual codebase
 
